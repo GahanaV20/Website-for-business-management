@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Manager Dashboard | Business Management System</title>
+
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+/* ===== Global Styling ===== */
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    background-color: #0f172a;
+    color: #e2e8f0;
+    display: flex;
+    min-height: 100vh;
+}
+
+/* ===== Sidebar ===== */
+.sidebar {
+    width: 250px;
+    background-color: #1e293b;
+    padding: 25px 20px;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: 100%;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.3);
+}
+
+.sidebar-header {
+    text-align: center;
+}
+
+.sidebar-header img {
+    width: 60px;
+    border-radius: 8px;
+}
+
+.sidebar-header h2 {
+    color: #38bdf8;
+    margin-top: 10px;
+    font-size: 18px;
+}
+
+/* Logout moved to top */
+.logout {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+    text-align: center;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: 0.3s;
+    margin-bottom: 15px;
+}
+
+.logout:hover {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+}
+
+/* Sidebar menu */
+.menu {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    color: #e2e8f0;
+    text-decoration: none;
+    padding: 10px 12px;
+    border-radius: 6px;
+    margin: 6px 0;
+    transition: 0.3s;
+    font-size: 15px;
+}
+
+.menu a i {
+    margin-right: 10px;
+}
+
+.menu a:hover, .menu a.active {
+    background-color: #334155;
+    color: #38bdf8;
+}
+
+/* ===== Main Content ===== */
+.main {
+    flex-grow: 1;
+    margin-left: 270px;
+    padding: 30px;
+}
+
+.navbar {
+    background-color: #1e293b;
+    padding: 14px 20px;
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+.navbar h1 {
+    color: #38bdf8;
+    font-size: 20px;
+}
+
+/* ===== Search Bar ===== */
+form {
+    margin-bottom: 20px;
+}
+
+input[type="text"] {
+    padding: 8px;
+    width: 300px;
+    border-radius: 6px;
+    border: none;
+    margin-right: 6px;
+    background-color: #1e293b;
+    color: #e2e8f0;
+    outline: none;
+}
+
+/* ===== Real Buttons ===== */
+.btn,
+input[type="submit"],
+button {
+    background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+    color: #0f172a;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 10px rgba(56, 189, 248, 0.2);
+}
+
+.btn:hover,
+input[type="submit"]:hover,
+button:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+    box-shadow: 0 6px 14px rgba(56, 189, 248, 0.3);
+}
+
+.btn:active,
+input[type="submit"]:active,
+button:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 6px rgba(56, 189, 248, 0.2);
+}
+
+/* Small button variant */
+.btn-small {
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 6px;
+}
+
+/* ===== Table ===== */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+    background-color: #1e293b;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+th, td {
+    padding: 12px 14px;
+    text-align: left;
+}
+
+th {
+    background-color: #334155;
+    color: #38bdf8;
+    text-transform: uppercase;
+}
+.report-section {
+    background-color: #e8f0ff;  /* light pastel blue background */
+    border: 2px solid #99b7ff;  /* soft blue border */
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 10px;
+}
+
+.report-section h4 {
+    color: #003366; /* deep navy heading */
+    margin-bottom: 10px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.report-list {
+    list-style-type: none;
+    padding: 0;
+}
+
+.report-item {
+    background-color: #ffffff;
+    border: 1px solid #c5d8ff;
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s ease-in-out;
+}
+
+.report-item:hover {
+    background-color: #dbe8ff; /* soft hover blue */
+    transform: translateY(-2px);
+}
+
+.report-title {
+    font-weight: 500;
+    color: #002b80; /* strong blue text */
+}
+
+.report-date {
+    font-size: 13px;
+    color: #5f7dbf; /* muted blue-grey */
+    margin-left: 10px;
+}
+
+.btn-view {
+    background-color: #3366ff; /* bright blue button */
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 5px 12px;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+    box-shadow: 0 2px 5px rgba(0, 51, 153, 0.2);
+}
+
+.btn-view:hover {
+    background-color: #264dcc; /* darker blue hover */
+    box-shadow: 0 4px 10px rgba(0, 51, 153, 0.3);
+}
+
+.no-report {
+    color: #5a6a85;
+    font-style: italic;
+}
+
+
+tr:nth-child(even) { background-color: #273449; }
+tr:hover { background-color: #334155; }
+
+.status-completed { color: #22c55e; font-weight: 600; }
+.status-progress { color: #facc15; font-weight: 600; }
+.status-yet { color: #ef4444; font-weight: 600; }
+
+/* ===== Chart Section ===== */
+.chart-section {
+    margin-top: 40px;
+    background-color: #1e293b;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    width: 350px;
+    margin-left: auto;
+    margin-right: auto;
+    box-shadow: 0 0 20px rgba(56,189,248,0.1);
+}
+
+.chart-section h3 {
+    color: #38bdf8;
+    margin-bottom: 20px;
+}
+
+#statusChart {
+    width: 200px !important;
+    height: 200px !important;
+    margin: 0 auto;
+}
+
+@media (max-width: 900px) {
+    .sidebar { display: none; }
+    .main { margin-left: 0; }
+}
+</style>
+
+</head>
+
+<body>
+
+    <!-- ===== Sidebar ===== -->
+    <div class="sidebar">
+        <div>
+            <div class="sidebar-header">
+                <img src="{{ url_for('static', filename='images/company_logo.png') }}" alt="Company Logo">
+                <h2>Business Management System</h2>
+            </div>
+
+            <div class="menu">
+                <a href="{{ url_for('pm_dashboard') }}" class="active"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                <a href="{{ url_for('add_project') }}"><i class="fa-solid fa-plus"></i> Add Project</a>
+                <a href="{{ url_for('all_projects') }}"><i class="fa-solid fa-list"></i> All Projects</a>
+
+            </div>
+        </div>
+
+        <a href="{{ url_for('logout') }}" class="logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+    </div>
+
+    <!-- ===== Main Content ===== -->
+    <div class="main">
+        <div class="navbar">
+            <h1>Welcome, {{ session['name'] }} (Project Manager)</h1>
+        </div>
+
+        <form method="GET" action="{{ url_for('pm_dashboard') }}">
+            <input type="text" name="search" placeholder="🔍 Search by project, status, or client" value="{{ request.args.get('search', '') }}">
+            <input type="submit" value="Search">
+        </form>
+
+        <h3>Assigned Projects</h3>
+<table>
+    <tr>
+        <th>Project Name</th>
+        <th>Status</th>
+        <th>Client</th>
+        <th>Details</th>
+        <th>Update</th>
+        <th>Upload Report</th>
+        <th>Delete</th>
+    </tr>
+
+    {% for project in projects %}
+    <tr>
+        <td title="{{ project[5] }}">{{ project[1] }}</td>
+        <td>
+            {% if project[2] == 'Completed' %}
+                <span class="status-completed">{{ project[2] }}</span>
+            {% elif project[2] == 'In Progress' %}
+                <span class="status-progress">{{ project[2] }}</span>
+            {% elif project[2] == 'Yet to Start' %}
+                <span class="status-yet">{{ project[2] }}</span>
+            {% else %}
+                {{ project[2] }}
+            {% endif %}
+        </td>
+        <td>{{ project[3] }}</td>
+        
+        <td><a href="{{ url_for('project_details', project_id=project[0]) }}" class="btn">🔍 View</a></td>
+        <td>
+    <a href="/update_project/{{ project[0] }}" class="btn btn-warning btn-sm">Edit</a>
+</td>
+
+
+        <!-- 🆕 Upload Report Form -->
+        <td>
+            <form action="{{ url_for('upload_report', project_id=project[0]) }}" method="POST" enctype="multipart/form-data">
+                <input type="file" name="report_file" required style="margin-bottom:5px;">
+                <input type="submit" value="Upload" class="btn">
+            </form>
+        </td>
+        <td>
+  <form action="{{ url_for('delete_project', project_id=project[0]) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this project?');">
+    <button type="submit" class="btn btn-danger">Delete</button>
+  </form>
+</td>
+
+    </tr>
+
+    <!-- 🧾 Display Uploaded Reports for Each Project -->
+<tr>
+    <td colspan="7">
+        <h4>Project Reports:</h4>
+        <ul>
+            {% for report in reports.get(project[0], []) %}
+                <li>
+                    <strong>{{ report[0] }}</strong>
+                    {% if report['file_path'] %}
+                        <a href="{{ url_for('uploaded_file', filename=report['file_path']) }}" 
+                           target="_blank" class="btn-view">📄 View File</a>
+                    {% endif %}
+                    <em>({{ report[2] }})</em>
+                </li>
+            {% endfor %}
+            {% if reports.get(project[0], [])|length == 0 %}
+                <li>No reports uploaded yet.</li>
+            {% endif %}
+        </ul>
+    </td>
+</tr>
+{% endfor %} 
+</table>
+
+
+        <div class="chart-section">
+            <h3> Project Status Overview</h3>
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+    <script>
+        fetch('/dashboard_data')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('statusChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.counts,
+                            backgroundColor: ['#22c55e', '#facc15', '#ef4444'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: { color: '#e2e8f0' }
+                            }
+                        }
+                    }
+                });
+            });
+    </script>
+</body>
+</html>

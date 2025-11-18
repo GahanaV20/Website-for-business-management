@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Update Project</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_theme.css') }}">
+    <style>
+        body {
+            background-color: #1e1e2f;
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        header {
+            background-color: #2c2c4a;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            color: #4fc3f7;
+            font-size: 22px;
+            margin: 0;
+        }
+
+        .logout-btn {
+            background-color: #4fc3f7;
+            color: #1e1e2f;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            background-color: #39a0d1;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 40px auto;
+            background-color: #2c2c4a;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px rgba(79, 195, 247, 0.2);
+        }
+
+        h2 {
+            color: #4fc3f7;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+
+        input[type="text"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 6px;
+            margin-bottom: 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: #3b3b5c;
+            color: #ffffff;
+            font-size: 14px;
+        }
+
+        textarea {
+            height: 100px;
+            resize: none;
+        }
+
+        input[type="submit"] {
+            background-color: #4fc3f7;
+            color: #1e1e2f;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            font-size: 15px;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #39a0d1;
+        }
+
+        a {
+            display: inline-block;
+            color: #4fc3f7;
+            text-decoration: none;
+            margin-top: 15px;
+        }
+
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Project Management System</h1>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </header>
+
+    <div class="container">
+        <h2>Update Project</h2>
+        <form method="POST" action="{{ url_for('update_project', project_id=project_id) }}">
+            <label>Project Name:</label>
+            <input type="text" name="project_name" value="{{ project[0] }}" required>
+
+            <label>Description:</label>
+            <textarea name="description" required>{{ project[1] }}</textarea>
+
+            <label>Status:</label>
+            <select name="status" required>
+                <option value="Yet to Start" {% if project[2]=='Yet to Start' %}selected{% endif %}>Yet to Start</option>
+                <option value="In Progress" {% if project[2]=='In Progress' %}selected{% endif %}>In Progress</option>
+                <option value="Completed" {% if project[2]=='Completed' %}selected{% endif %}>Completed</option>
+            </select>
+
+            <label>Client:</label>
+            <select name="client_id" required>
+                {% for client in clients %}
+                    <option value="{{ client[0] }}" {% if client[0]==project[3] %}selected{% endif %}>{{ client[1] }}</option>
+                {% endfor %}
+            </select>
+
+            <label>Assign Employees:</label>
+            <select name="employees" multiple size="5">
+                {% for emp in employees %}
+                    <option value="{{ emp[0] }}" {% if emp[0] in assigned_employees %}selected{% endif %}>{{ emp[1] }}</option>
+                {% endfor %}
+            </select>
+
+            <input type="submit" value="Update Project">
+        </form>
+
+        <a href="{{ url_for('pm_dashboard') }}">← Back to Dashboard</a>
+    </div>
+
+</body>
+</html>

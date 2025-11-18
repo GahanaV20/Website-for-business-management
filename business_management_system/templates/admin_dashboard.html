@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | Business Management System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dark_theme.css') }}">
+    <style>
+        /* General Layout */
+        body {
+            background-color: #0f1c2c;
+            color: #e0e0e0;
+            font-family: 'Poppins', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Header Section */
+        header {
+            background-color: #1a3b5d;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+        }
+
+        header img {
+            height: 60px;
+            width: 60px;
+            border-radius: 10px;
+            margin-right: 15px;
+        }
+
+        header h1 {
+            font-size: 22px;
+            color: #ffffff;
+            margin: 0;
+            letter-spacing: 0.5px;
+        }
+
+        .logout-btn {
+            background-color: #66b2ff;
+            color: #0f1c2c;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: #5599e6;
+        }
+
+        /* Main Container */
+        .dashboard-container {
+            padding: 30px 50px;
+        }
+
+        h2, h3 {
+            color: #ffffff;
+            margin-bottom: 15px;
+        }
+
+        /* Search & Button Section */
+        .top-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 25px;
+        }
+
+        .search-bar input[type="text"] {
+            width: 280px;
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            background-color: #1a3b5d;
+            color: #ffffff;
+        }
+
+        .search-bar input[type="submit"] {
+            padding: 10px 18px;
+            border-radius: 6px;
+            border: none;
+            background-color: #66b2ff;
+            color: #0f1c2c;
+            cursor: pointer;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .search-bar input[type="submit"]:hover {
+            background-color: #5599e6;
+        }
+
+        .add-user-btn {
+            background-color: #22c55e;
+            color: #0f1c2c;
+            padding: 10px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+
+        .add-user-btn:hover {
+            background-color: #16a34a;
+        }
+
+        /* Table Section */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #142437;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+
+        th, td {
+            border-bottom: 1px solid #2a3a50;
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #1a3b5d;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tr:hover {
+            background-color: #1e456f;
+        }
+
+        .btn {
+            padding: 6px 10px;
+            border-radius: 5px;
+            background-color: #66b2ff;
+            color: #0f1c2c;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: #5599e6;
+        }
+
+        /* Chart Section */
+        .chart-section {
+            background-color: #142437;
+            border-radius: 10px;
+            padding: 20px;
+            width: 360px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        canvas {
+            width: 100% !important;
+            height: 280px !important;
+        }
+
+        footer {
+            text-align: center;
+            color: #888;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 20px;
+            }
+
+            .top-actions {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .search-bar input[type="text"] {
+                width: 100%;
+            }
+
+            .chart-section {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-left">
+            <img src="{{ url_for('static', filename='images/company_logo.png') }}" alt="Company Logo">
+            <h1>Business Management System</h1>
+        </div>
+        <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+    </header>
+
+    <!-- Main Content -->
+    <div class="dashboard-container">
+        <h2>Welcome, {{ session['name'] }} (Admin)</h2>
+
+        <div class="top-actions">
+            <form class="search-bar" method="GET" action="{{ url_for('admin_dashboard') }}">
+                <input type="text" name="search" placeholder="Search by name, email, or role" value="{{ request.args.get('search', '') }}">
+                <input type="submit" value="Search">
+            </form>
+            <a href="{{ url_for('add_user') }}" class="add-user-btn">➕ Add New User</a>
+        </div>
+
+        <!-- Users Table -->
+        <h3>Manage Users</h3>
+        <table>
+            <tr>
+                <th>User ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>User Details</th>
+                <th>Action</th>
+            </tr>
+            {% for user in users %}
+            <tr>
+                <td>{{ user[0] }}</td>
+                <td>{{ user[1] }}</td>
+                <td>{{ user[2] }}</td>
+                <td>{{ user[4] }}</td>
+                <td><a href="{{ url_for('user_details', user_id=user[0]) }}" class="btn">🔍 View</a></td>
+                <td>
+                    <a href="{{ url_for('delete_user', user_id=user[0]) }}" class="btn" onclick="return confirm('Delete this user?')">🗑️ Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <!-- Project Status Pie Chart -->
+        <h3 style="text-align:center;">Project Status Overview</h3>
+        <div class="chart-section">
+            <canvas id="statusChart"></canvas>
+        </div>
+
+        <footer>© 2025 Business Management System | Admin Dashboard</footer>
+    </div>
+
+    <!-- Chart Script -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        fetch('/dashboard_data')
+            .then(response => response.json())
+            .then(data => {
+                const ctx = document.getElementById('statusChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.counts,
+                            backgroundColor: [
+                                '#22c55e', // Completed - Green
+                                '#facc15', // In Progress - Yellow
+                                '#ef4444'  // Yet to Start - Red
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#e2e8f0' }
+                            }
+                        }
+                    }
+                });
+            })
+            .catch(error => console.error('Chart load error:', error));
+    </script>
+</body>
+</html>

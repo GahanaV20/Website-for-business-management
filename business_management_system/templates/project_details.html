@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Details | Business Management System</title>
+
+    <!-- Google Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0f172a;
+            color: #e2e8f0;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* ===== Container ===== */
+        .container {
+            max-width: 900px;
+            margin: 40px auto;
+            background-color: #1e293b;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 20px rgba(56,189,248,0.1);
+        }
+
+        h2 {
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+
+        h3 {
+            color: #38bdf8;
+            margin-top: 30px;
+            border-bottom: 2px solid #334155;
+            padding-bottom: 5px;
+        }
+
+        p {
+            margin: 8px 0;
+        }
+
+        strong {
+            color: #93c5fd;
+        }
+
+        hr {
+            border: 1px solid #334155;
+            margin: 15px 0;
+        }
+
+        /* ===== Back Button ===== */
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            background-color: #38bdf8;
+            color: #0f172a;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            transition: 0.3s;
+        }
+
+        .back-btn i {
+            margin-right: 8px;
+        }
+
+        .back-btn:hover {
+            background-color: #0ea5e9;
+        }
+
+        /* ===== Employee List ===== */
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            background-color: #273449;
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        li i {
+            color: #38bdf8;
+            margin-right: 8px;
+        }
+
+        /* ===== Footer ===== */
+        footer {
+            margin-top: auto;
+            text-align: center;
+            padding: 15px;
+            background-color: #1e293b;
+            color: #94a3b8;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="{{ request.referrer or url_for('pm_dashboard') }}" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
+
+        <h2><i class="fa-solid fa-folder-open"></i> {{ project[1] }}</h2>
+        <hr>
+
+        <p><strong>Project Name:</strong> {{ project[1] }}</p>
+        <p><strong>Description:</strong> {{ project[2] }}</p>
+        <p><strong>Status:</strong>
+            {% if project[3] == 'Completed' %}
+                <span style="color:#22c55e;">{{ project[3] }}</span>
+            {% elif project[3] == 'In Progress' %}
+                <span style="color:#facc15;">{{ project[3] }}</span>
+            {% else %}
+                <span style="color:#ef4444;">{{ project[3] }}</span>
+            {% endif %}
+        </p>
+
+        <h3><i class="fa-solid fa-user-tie"></i> Client Information</h3>
+        <p><strong>Name:</strong> {{ project[4] }}</p>
+        <p><strong>Company:</strong> {{ project[5] }}</p>
+        <p><strong>Contact:</strong> {{ project[6] }}</p>
+        <p><strong>Email:</strong> {{ project[7] }}</p>
+
+        <h3><i class="fa-solid fa-user-gear"></i> Project Manager</h3>
+        <p><strong>Name:</strong> {{ project[8] }}</p>
+        <p><strong>Email:</strong> {{ project[9] }}</p>
+
+        <h3><i class="fa-solid fa-users"></i> Assigned Employees</h3>
+        {% if employees %}
+            <ul>
+                {% for emp in employees %}
+                    <li><i class="fa-solid fa-user"></i>{{ emp[0] }} ({{ emp[1] }})</li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p>No employees assigned.</p>
+        {% endif %}
+    </div>
+
+    <footer>
+        © 2025 Business Management System | All Rights Reserved
+    </footer>
+</body>
+</html>

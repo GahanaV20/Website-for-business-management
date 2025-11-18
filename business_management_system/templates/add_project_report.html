@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Project Report</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h2>Add Report for Project: {{ project[0] }}</h2>
+    <a href="{{ url_for('pm_dashboard') }}">⬅ Back to Dashboard</a>
+    <hr>
+
+    <form method="POST">
+        <label>Report Title:</label><br>
+        <input type="text" name="report_title" required><br><br>
+
+        <label>Report Details:</label><br>
+        <textarea name="report_text" rows="5" cols="50" required></textarea><br><br>
+
+        <button type="submit">Submit Report</button>
+    </form>
+</body>
+</html>

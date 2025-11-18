@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Employee Dashboard | Business Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0f1c2c;
+            color: #e0e0e0;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Header Bar */
+        header {
+            background-color: #1a3b5d;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        header h2 {
+            color: #4fc3f7;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        header .actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header a {
+            color: #fff;
+            background-color: #4fc3f7;
+            padding: 8px 14px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        header a:hover {
+            background-color: #39a0d1;
+        }
+
+        /* Notification Bell */
+        .bell {
+            font-size: 22px;
+            cursor: pointer;
+            position: relative;
+            color: #4fc3f7;
+        }
+
+        .bell:hover {
+            color: #39a0d1;
+        }
+
+        .notif-count {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            background-color: red;
+            color: white;
+            font-size: 12px;
+            border-radius: 50%;
+            padding: 2px 6px;
+        }
+
+        /* Dropdown */
+        .dropdown {
+            display: none;
+            position: absolute;
+            right: 40px;
+            top: 55px;
+            background-color: #1a3b5d;
+            width: 300px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.6);
+            z-index: 10;
+            overflow: hidden;
+        }
+
+        .dropdown.active {
+            display: block;
+        }
+
+        .dropdown h4 {
+            background-color: #142437;
+            margin: 0;
+            padding: 10px;
+            color: #4fc3f7;
+            font-size: 15px;
+        }
+
+        .dropdown ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .dropdown ul li {
+            padding: 10px;
+            border-bottom: 1px solid #2c4b6e;
+            font-size: 14px;
+            color: #e0e0e0;
+        }
+
+        .dropdown ul li:hover {
+            background-color: #25466d;
+        }
+
+        /* Main Content */
+        .dashboard {
+            padding: 30px 60px;
+        }
+
+        .dashboard h3 {
+            color: #4fc3f7;
+            margin-bottom: 15px;
+        }
+
+        /* Search Bar */
+        .search-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .search-bar input[type="text"] {
+            padding: 10px;
+            border-radius: 6px;
+            border: none;
+            width: 250px;
+            background-color: #142437;
+            color: #fff;
+        }
+
+        .search-bar input[type="submit"] {
+            background-color: #4fc3f7;
+            color: #0f1c2c;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .search-bar input[type="submit"]:hover {
+            background-color: #39a0d1;
+        }
+
+        /* Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: #142437;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #1a3b5d;
+            color: #fff;
+        }
+
+        tr:nth-child(even) {
+            background-color: #192e44;
+        }
+
+        tr:hover {
+            background-color: #25466d;
+        }
+
+        .btn {
+            padding: 6px 10px;
+            border-radius: 6px;
+            background-color: #4fc3f7;
+            color: #0f1c2c;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background-color: #39a0d1;
+        }
+
+        .status-completed { color: #4CAF50; font-weight: bold; }
+        .status-progress { color: #FFA500; font-weight: bold; }
+        .status-yet { color: #FF4500; font-weight: bold; }
+
+        #chart-container {
+            margin-top: 30px;
+            width: 350px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+
+        .modal-content {
+            background-color: #2c2c4a;
+            margin: 8% auto;
+            padding: 25px;
+            border-radius: 10px;
+            width: 320px;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(0,0,0,0.6);
+        }
+
+        .close {
+            float: right;
+            font-size: 20px;
+            color: #ccc;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <h2>Welcome, {{ session['name'] }} </h2>
+        <div class="actions">
+            <div class="bell" onclick="toggleDropdown()">
+                🔔
+                {% if notifications|length > 0 %}
+                <span class="notif-count">{{ notifications|length }}</span>
+                {% endif %}
+            </div>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+
+        <div class="dropdown" id="notifDropdown">
+            <h4>Notifications</h4>
+            <ul>
+                {% if notifications %}
+                    {% for note in notifications %}
+                        <li>{{ note[0] }}<br><small>{{ note[1].strftime('%Y-%m-%d %H:%M') }}</small></li>
+                    {% endfor %}
+                {% else %}
+                    <li>No new notifications</li>
+                {% endif %}
+            </ul>
+        </div>
+    </header>
+
+    <!-- Dashboard -->
+    <div class="dashboard">
+        <div class="search-bar">
+            <form method="GET" action="{{ url_for('employee_dashboard') }}">
+                <input type="text" name="search" placeholder="Search projects..." value="{{ search }}">
+                <input type="submit" value="Search">
+            </form>
+        </div>
+
+            <div style="margin-bottom: 20px;">
+    <a href="{{ url_for('all_projects_employee') }}" class="btn"> View All Projects</a>
+
+</div>
+
+
+
+        <h3>Assigned Projects</h3>
+        <table>
+            <tr>
+                <th>Project Name</th>
+                <th>Status</th>
+                <th>Client</th>
+                <th>Project Manager</th>
+                <th>Details</th>
+                <th>Update</th>
+            </tr>
+            {% for project in projects %}
+            <tr>
+                <td title="{{ project[5] }}">{{ project[1] }}</td>
+                <td>
+                    {% if project[2] == 'Completed' %}
+                        <span class="status-completed">{{ project[2] }}</span>
+                    {% elif project[2] == 'In Progress' %}
+                        <span class="status-progress">{{ project[2] }}</span>
+                    {% elif project[2] == 'Yet to Start' %}
+                        <span class="status-yet">{{ project[2] }}</span>
+                    {% else %}
+                        {{ project[2] }}
+                    {% endif %}
+                </td>
+                <td>{{ project[3] }}</td>
+                <td>{{ project[4] }}</td>
+                <td><a href="{{ url_for('project_details', project_id=project[0]) }}" class="btn">🔍 View</a></td>
+                <td><button class="btn" onclick="openModal({{ project[0] }}, '{{ project[2] }}')">✏️ Edit</button></td>
+            </tr>
+            {% endfor %}
+            {% if projects|length == 0 %}
+            <tr><td colspan="6" style="text-align:center;">No projects assigned.</td></tr>
+            {% endif %}
+        </table>
+
+        <div id="chart-container">
+            <canvas id="statusChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Update Project Status</h3>
+            <form id="statusForm" method="POST">
+                <select name="status" id="statusSelect" required>
+                    <option value="Yet to Start">Yet to Start</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                <br><br>
+                <input type="submit" class="btn" value="Update">
+            </form>
+        </div>
+    </div>
+
+    <!-- Chart & Dropdown Script -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        fetch('/dashboard_data')
+            .then(res => res.json())
+            .then(data => {
+                new Chart(document.getElementById('statusChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            data: data.counts,
+                            backgroundColor: [
+                                'rgba(75, 192, 192, 0.7)',
+                                'rgba(255, 206, 86, 0.7)',
+                                'rgba(54, 162, 235, 0.7)'
+                            ],
+                            borderWidth: 2
+                        }]
+                    },
+                    options: { responsive: true }
+                });
+            });
+
+        function openModal(id, status) {
+            document.getElementById('statusModal').style.display = 'block';
+            document.getElementById('statusForm').action = '/employee_update_status/' + id;
+            document.getElementById('statusSelect').value = status;
+        }
+
+        function closeModal() {
+            document.getElementById('statusModal').style.display = 'none';
+        }
+
+        window.onclick = function(e) {
+            if (e.target === document.getElementById('statusModal')) closeModal();
+        }
+
+        function toggleDropdown() {
+            const dropdown = document.getElementById("notifDropdown");
+            dropdown.classList.toggle("active");
+        }
+
+        window.addEventListener('click', function(e) {
+            if (!e.target.closest('.bell') && !e.target.closest('#notifDropdown')) {
+                document.getElementById('notifDropdown').classList.remove('active');
+            }
+        });
+    </script>
+
+</body>
+</html>
